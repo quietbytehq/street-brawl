@@ -1,0 +1,21 @@
+# Godot cache and local export settings
+.godot/
+*.translation
+
+# raw source sheets, backups and dev screenshots (large, not needed to run)
+art_raw/
+
+# builds and packages (made by CI; never commit these)
+build/
+dist/
+*.AppImage
+*.deb
+*.snap
+*.zip
+*.x86_64
+*.exe
+
+# personal launcher with machine-specific paths
+/street-brawl.desktop
+
+__pycache__/

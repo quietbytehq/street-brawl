@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Street Brawl
+Comment=Arcade beat-'em-up for 1 or 2 players
+Exec=street-brawl
+Icon=${SNAP}/meta/gui/street-brawl.png
+Terminal=false
+Categories=Game;ArcadeGame;
+StartupWMClass=Street Brawl

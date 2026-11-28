@@ -1,0 +1,25 @@
+Street Brawl
+Copyright 2026 Quiet Byte (https://github.com/quietbytehq)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Bundled third-party material
+----------------------------
+
+Godot Engine (used to build and run the game)
+  Copyright (c) 2014-present Godot Engine contributors; (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+  MIT License - https://godotengine.org/license
+
+Fonts (art/fonts/), SIL Open Font License 1.1 - full texts in art/fonts/OFL-*.txt
+  Bangers by Vernon Adams
+  Russo One by Jovanny Lemonad
+
+Generated assets
+----------------
+  Character, background, prop, logo and icon art: created for this game with
+  Google Flow (Gemini image models) from the author's own character designs.
+  Music, sound effects and character voice lines: created for this game with ElevenLabs.
+  These assets are released with the game under the same Apache-2.0 terms.
+
+Street Brawl is an original game. It is not affiliated with or endorsed by any
+other game publisher, and all characters, names and story are fictional.

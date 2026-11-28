@@ -1,0 +1,105 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      SNAP_CREDS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            V="${GITHUB_REF_NAME#v}"
+          else
+            V="$(grep -oP 'config/version="\K[^"]+' project.godot)-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          echo "Version: $V"
+
+      - name: Install Godot and export templates
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 3 -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          curl -fsSL --retry 3 -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mv templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+          rm -rf templates templates.tpz godot.zip
+          godot --version
+
+      - name: Export Linux and Windows builds
+        run: |
+          set -euo pipefail
+          godot --headless --path . --import || true
+          mkdir -p build/linux build/windows
+          godot --headless --path . --export-release "Linux" build/linux/street-brawl.x86_64
+          godot --headless --path . --export-release "Windows" build/windows/StreetBrawl.exe
+          test -s build/linux/street-brawl.x86_64
+          test -s build/windows/StreetBrawl.exe
+
+      - name: Package AppImage, .deb and Windows zip
+        run: |
+          set -euo pipefail
+          V="${{ steps.ver.outputs.v }}"
+          sudo apt-get update -qq && sudo apt-get install -y -qq libfuse2
+          curl -fsSL --retry 3 -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          APPIMAGETOOL=./appimagetool tools/make_appimage.sh "$V"
+          tools/make_deb.sh "$V"
+          (cd build/windows && zip -q "../StreetBrawl-${V}-windows-x86_64.zip" StreetBrawl.exe)
+          sed -i "s/^version:.*/version: '${V}'/" snap/snapcraft.yaml
+          ls -la build
+
+      - name: Build snap
+        id: snap
+        uses: snapcore/action-build@v1
+
+      - name: Keep the builds as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: street-brawl-${{ steps.ver.outputs.v }}
+          path: |
+            build/*.AppImage
+            build/*.deb
+            build/*.zip
+            ${{ steps.snap.outputs.snap }}
+
+      - name: Attach to the GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Street Brawl ${{ steps.ver.outputs.v }}
+          generate_release_notes: true
+          files: |
+            build/*.AppImage
+            build/*.deb
+            build/*.zip
+            ${{ steps.snap.outputs.snap }}
+
+      - name: Publish snap to the edge channel
+        # needs the repo secret SNAPCRAFT_STORE_CREDENTIALS; skipped until it is set
+        if: startsWith(github.ref, 'refs/tags/v') && env.SNAP_CREDS != ''
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        uses: snapcore/action-publish@v1
+        with:
+          snap: ${{ steps.snap.outputs.snap }}
+          release: edge

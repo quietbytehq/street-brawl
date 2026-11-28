@@ -1,0 +1,40 @@
+name: street-brawl
+title: Street Brawl
+base: core22
+version: '1.0.0'
+summary: Arcade beat-'em-up for 1 or 2 players
+description: |
+  Street Brawl is a side-scrolling arcade beat-'em-up in the spirit of the
+  classic 90s brawlers. Pick Travis, Iron Magnus or Cherry and fight through
+  twelve stages, a moving train, a tower elevator and a car-smashing bonus
+  round, alone or with a friend on the same screen.
+
+  Punch, kick, grab and throw, pick up pipes, bats and katanas, and break
+  street furniture for food and cash. Keyboard and gamepad supported.
+license: Apache-2.0
+icon: snap/gui/street-brawl.png
+grade: stable
+confinement: strict
+architectures:
+  - build-on: amd64
+
+apps:
+  street-brawl:
+    command: bin/street-brawl
+    extensions: [gnome]
+    plugs:
+      - opengl
+      - audio-playback
+      - joystick
+      - x11
+      - wayland
+      - desktop
+      - desktop-legacy
+
+parts:
+  game:
+    # the Linux export from Godot (built by CI into build/linux before the snap is packed)
+    plugin: dump
+    source: build/linux
+    organize:
+      street-brawl.x86_64: bin/street-brawl
