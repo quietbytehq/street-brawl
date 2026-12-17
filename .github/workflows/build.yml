@@ -18,7 +18,7 @@ jobs:
     env:
       SNAP_CREDS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Work out the version
         id: ver
